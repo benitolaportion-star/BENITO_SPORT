@@ -1,0 +1,11 @@
+# Dossier de téléversements : jamais d'exécution de code.
+Options -Indexes
+
+<FilesMatch "\.(php|phtml|phar|php3|php4|php5|php7|pht|shtml|cgi|pl|py|sh)$">
+  Require all denied
+</FilesMatch>
+
+# Seules les images sont servies ; les autres extensions sont bloquées.
+<FilesMatch "\.(jpe?g|png|webp|gif|svg)$">
+  Require all granted
+</FilesMatch>

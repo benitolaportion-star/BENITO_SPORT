@@ -1,0 +1,143 @@
+{
+    "date": "2026-12-13T15:29:31+01:00",
+    "pass": 34,
+    "fail": 0,
+    "results": [
+        {
+            "ok": true,
+            "nom": "e() échappe le HTML"
+        },
+        {
+            "ok": true,
+            "nom": "e() échappe les guillemets"
+        },
+        {
+            "ok": true,
+            "nom": "slugify() normalise les accents"
+        },
+        {
+            "ok": true,
+            "nom": "format_prix() contient FC"
+        },
+        {
+            "ok": true,
+            "nom": "format_prix() sépare les milliers"
+        },
+        {
+            "ok": true,
+            "nom": "extrait() tronque"
+        },
+        {
+            "ok": true,
+            "nom": "generer_numero_commande() respecte le format"
+        },
+        {
+            "ok": true,
+            "nom": "Email valide accepté"
+        },
+        {
+            "ok": true,
+            "nom": "Email invalide refusé"
+        },
+        {
+            "ok": true,
+            "nom": "Entier positif accepté"
+        },
+        {
+            "ok": true,
+            "nom": "Entier négatif refusé"
+        },
+        {
+            "ok": true,
+            "nom": "Prix valide accepté"
+        },
+        {
+            "ok": true,
+            "nom": "Prix négatif refusé"
+        },
+        {
+            "ok": true,
+            "nom": "Texte trop court refusé"
+        },
+        {
+            "ok": true,
+            "nom": "Mot de passe admin vérifié"
+        },
+        {
+            "ok": true,
+            "nom": "Mot de passe client vérifié"
+        },
+        {
+            "ok": true,
+            "nom": "Mauvais mot de passe rejeté"
+        },
+        {
+            "ok": true,
+            "nom": "Jeton CSRF généré (long)"
+        },
+        {
+            "ok": true,
+            "nom": "Jeton CSRF valide accepté"
+        },
+        {
+            "ok": true,
+            "nom": "Jeton CSRF falsifié rejeté"
+        },
+        {
+            "ok": true,
+            "nom": "Table utilisateurs présente"
+        },
+        {
+            "ok": true,
+            "nom": "Table categories présente"
+        },
+        {
+            "ok": true,
+            "nom": "Table produits présente"
+        },
+        {
+            "ok": true,
+            "nom": "Table panier présente"
+        },
+        {
+            "ok": true,
+            "nom": "Table commandes présente"
+        },
+        {
+            "ok": true,
+            "nom": "Table details_commande présente"
+        },
+        {
+            "ok": true,
+            "nom": "Toutes les tables en InnoDB"
+        },
+        {
+            "ok": true,
+            "nom": "Clés étrangères déclarées (>= 6)"
+        },
+        {
+            "ok": true,
+            "nom": "6 catégories de démonstration"
+        },
+        {
+            "ok": true,
+            "nom": "26 produits de démonstration"
+        },
+        {
+            "ok": true,
+            "nom": "25 produits actifs"
+        },
+        {
+            "ok": true,
+            "nom": "3 utilisateurs de démonstration"
+        },
+        {
+            "ok": true,
+            "nom": "Requête préparée résiste à l'injection"
+        },
+        {
+            "ok": true,
+            "nom": "Index présents sur produits"
+        }
+    ]
+}

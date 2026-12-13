@@ -1,0 +1,235 @@
+{
+    "date": "2026-12-13T15:31:00+01:00",
+    "pass": 57,
+    "fail": 0,
+    "results": [
+        {
+            "ok": true,
+            "nom": "Accueil accessible (200)"
+        },
+        {
+            "ok": true,
+            "nom": "Accueil contient BENITO SPORT"
+        },
+        {
+            "ok": true,
+            "nom": "Catalogue accessible (200)"
+        },
+        {
+            "ok": true,
+            "nom": "Catalogue affiche des produits"
+        },
+        {
+            "ok": true,
+            "nom": "Détail produit accessible"
+        },
+        {
+            "ok": true,
+            "nom": "Jeton CSRF présent sur le détail"
+        },
+        {
+            "ok": true,
+            "nom": "Recherche sans résultat gérée"
+        },
+        {
+            "ok": true,
+            "nom": "Produit inexistant renvoie 404"
+        },
+        {
+            "ok": true,
+            "nom": "Admin interdit sans connexion (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Page inscription accessible"
+        },
+        {
+            "ok": true,
+            "nom": "Inscription valide acceptée (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Utilisateur créé en base"
+        },
+        {
+            "ok": true,
+            "nom": "Mot de passe stocké haché (bcrypt)"
+        },
+        {
+            "ok": true,
+            "nom": "Mot de passe non stocké en clair"
+        },
+        {
+            "ok": true,
+            "nom": "Connexion acceptée"
+        },
+        {
+            "ok": true,
+            "nom": "Mauvais mot de passe refusé"
+        },
+        {
+            "ok": true,
+            "nom": "Profil accessible après connexion"
+        },
+        {
+            "ok": true,
+            "nom": "Ajout au panier (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Article présent dans le panier"
+        },
+        {
+            "ok": true,
+            "nom": "Quantité négative refusée"
+        },
+        {
+            "ok": true,
+            "nom": "Le panier reste cohérent après refus"
+        },
+        {
+            "ok": true,
+            "nom": "Ajout supérieur au stock refusé"
+        },
+        {
+            "ok": true,
+            "nom": "Produit sur-stocké absent du panier"
+        },
+        {
+            "ok": true,
+            "nom": "Page commande accessible avec panier"
+        },
+        {
+            "ok": true,
+            "nom": "Commande enregistrée (redirection confirmation)"
+        },
+        {
+            "ok": true,
+            "nom": "Page confirmation accessible au client"
+        },
+        {
+            "ok": true,
+            "nom": "Commande en base"
+        },
+        {
+            "ok": true,
+            "nom": "Numéro de commande généré"
+        },
+        {
+            "ok": true,
+            "nom": "Transaction : total cohérent"
+        },
+        {
+            "ok": true,
+            "nom": "Stock décrémenté de 2"
+        },
+        {
+            "ok": true,
+            "nom": "Détails de commande enregistrés"
+        },
+        {
+            "ok": true,
+            "nom": "Panier vidé après commande"
+        },
+        {
+            "ok": true,
+            "nom": "Historique affiche la commande"
+        },
+        {
+            "ok": true,
+            "nom": "Détail de sa propre commande accessible"
+        },
+        {
+            "ok": true,
+            "nom": "Commande bloquée quand stock insuffisant (affichage)"
+        },
+        {
+            "ok": true,
+            "nom": "Validation serveur refuse la survente"
+        },
+        {
+            "ok": true,
+            "nom": "Aucune commande créée en cas de stock insuffisant"
+        },
+        {
+            "ok": true,
+            "nom": "Stock inchangé après échec (rollback)"
+        },
+        {
+            "ok": true,
+            "nom": "Accès à la commande d'un autre client refusé"
+        },
+        {
+            "ok": true,
+            "nom": "POST panier sans jeton CSRF refusé (403)"
+        },
+        {
+            "ok": true,
+            "nom": "Connexion administrateur"
+        },
+        {
+            "ok": true,
+            "nom": "Tableau de bord admin accessible"
+        },
+        {
+            "ok": true,
+            "nom": "Statistiques affichées"
+        },
+        {
+            "ok": true,
+            "nom": "Liste admin des produits"
+        },
+        {
+            "ok": true,
+            "nom": "Téléversement non-image refusé"
+        },
+        {
+            "ok": true,
+            "nom": "Aucun produit créé par un upload invalide"
+        },
+        {
+            "ok": true,
+            "nom": "Création produit (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Produit créé en base"
+        },
+        {
+            "ok": true,
+            "nom": "Modification produit (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Modification enregistrée"
+        },
+        {
+            "ok": true,
+            "nom": "Suppression produit (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Produit supprimé de la base"
+        },
+        {
+            "ok": true,
+            "nom": "Client interdit sur la page admin"
+        },
+        {
+            "ok": true,
+            "nom": "Mise à jour du statut de commande"
+        },
+        {
+            "ok": true,
+            "nom": "Statut commande = confirmee"
+        },
+        {
+            "ok": true,
+            "nom": "Déconnexion (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Profil inaccessible après déconnexion"
+        }
+    ]
+}

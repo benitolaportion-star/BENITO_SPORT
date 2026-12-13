@@ -1,0 +1,21 @@
+# BENITO SPORT - fichiers à ne jamais versionner
+.env
+.env.*
+*.log
+storage_errors.log
+
+# Téléversements d'exécution (fichiers utilisateurs)
+uploads/produits/*
+!uploads/produits/.gitkeep
+
+# Archives et sauvegardes
+*.zip
+*.tar
+*.tar.gz
+*.sql.bak
+
+# Divers OS / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

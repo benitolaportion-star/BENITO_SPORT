@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08110c"/>
+      <stop offset="1" stop-color="#0f2317"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="80%" cy="20%" r="70%">
+      <stop offset="0" stop-color="#1aa85a" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#1aa85a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg)"/>
+  <rect width="800" height="520" fill="url(#glow)"/>
+  <g opacity="0.12" stroke="#1aa85a" stroke-width="3" fill="none">
+    <circle cx="640" cy="120" r="140"/>
+    <circle cx="640" cy="120" r="190"/>
+  </g>
+  <text x="640" y="210" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="180" font-weight="800" fill="#1aa85a" opacity="0.9">EB</text>
+  <rect x="60" y="80" width="150" height="42" rx="21" fill="#1aa85a"/>
+  <text x="135" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#04140a" letter-spacing="2">BENITO</text>
+  <text x="60" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="800" fill="#ffffff">Équipements basketball</text>
+  <text x="60" y="446" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#1aa85a" letter-spacing="3">DÉCOUVRIR LA COLLECTION</text>
+</svg>
