@@ -10,6 +10,10 @@ Options -Indexes
   Require all denied
 </FilesMatch>
 
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+</IfModule>
+
 # En-têtes de sécurité complémentaires (si mod_headers est actif)
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

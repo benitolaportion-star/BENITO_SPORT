@@ -1,0 +1,35 @@
+# Crédits et licences des photographies produits
+
+Les 26 photographies de `photos/` sont des fichiers locaux optimisés (recadrage carré 800 × 800, WebP).
+Elles illustrent le type de produit ; les marques et couleurs visibles ne sont pas nécessairement identiques aux fiches BENITO SPORT.
+Les fichiers d’origine proviennent d’Unsplash (Unsplash License) et de Wikimedia Commons (licences libres indiquées ci-dessous).
+Les adaptations (recadrage/compression) sont soumises aux mêmes conditions que la licence d’origine, notamment partage à l’identique pour CC BY-SA.
+
+| Produit (slug) | Fichier | Source | Auteur | Licence | Page d’origine |
+| --- | --- | --- | --- | --- | --- |
+| `chaussures-running-aeroflex` | `chaussures-running-aeroflex.webp` | Wikimedia Commons | Petar Milošević | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Asics_Gel-Cumulus_22.jpg) |
+| `chaussures-basketball-slam-dunk-pro` | `chaussures-basketball-slam-dunk-pro.webp` | Unsplash | Hermes Rivera | [Unsplash License](https://unsplash.com/license) | [Voir](https://unsplash.com/photos/cuYYq3G6o2E) |
+| `chaussures-football-velocity-fg` | `chaussures-football-velocity-fg.webp` | Unsplash | Braden Hopkins | [Unsplash License](https://unsplash.com/license) | [Voir](https://unsplash.com/photos/4GG0asoE6jg) |
+| `chaussures-training-crossfit-grip` | `chaussures-training-crossfit-grip.webp` | Wikimedia Commons | Brett Jordan | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Altra_Training_Shoes_(48008076778).jpg) |
+| `maillot-football-domicile-benito-fc` | `maillot-football-domicile-benito-fc.webp` | Wikimedia Commons | Jaimemachaca | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Soccer_Jersey_Green_Blue_(quarters).png) |
+| `maillot-basketball-los-leopards` | `maillot-basketball-los-leopards.webp` | Unsplash | Abhay Siby Mathew | [Unsplash License](https://unsplash.com/license) | [Voir](https://unsplash.com/photos/bGMjzkeAGkQ) |
+| `survetement-training-pro` | `survetement-training-pro.webp` | Wikimedia Commons | Capualondon | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Capua_Tracksuits_Sample_shot_2023-02-20.jpg) |
+| `tshirt-sport-dryfit` | `tshirt-sport-dryfit.webp` | Wikimedia Commons | Kuttos2 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Sports_T-Shirt.png) |
+| `ballon-football-match-pro` | `ballon-football-match-pro.webp` | Wikimedia Commons | Empire-ants | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Adidas_MLS_Tango_12_soccer_ball.jpg) |
+| `ballon-basketball-street-elite` | `ballon-basketball-street-elite.webp` | Unsplash | José Ramos | [Unsplash License](https://unsplash.com/license) | [Voir](https://unsplash.com/photos/DnVtdp1Xiuw) |
+| `ballon-football-entrainement` | `ballon-football-entrainement.webp` | Unsplash | Amir Lehri | [Unsplash License](https://unsplash.com/license) | [Voir](https://unsplash.com/photos/d7AXvFUjqxA) |
+| `kit-halteres-ajustables-20kg` | `kit-halteres-ajustables-20kg.webp` | Unsplash | Samuel Girven | [Unsplash License](https://unsplash.com/license) | [Voir](https://unsplash.com/photos/VJ2s0c20qCo) |
+| `tapis-de-course-treadlite-x2` | `tapis-de-course-treadlite-x2.webp` | Wikimedia Commons | W.carter | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Treadmill_from_Viking_Sport,_folded.jpg) |
+| `banc-de-musculation-fitnessfold` | `banc-de-musculation-fitnessfold.webp` | Wikimedia Commons | Teemeah | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Hyper_bench.jpg) |
+| `corde-a-sauter-prospeed` | `corde-a-sauter-prospeed.webp` | Wikimedia Commons | Santeri Viinamäki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Jump_rope_in_ground.jpg) |
+| `halteres-neoprene-2x5kg` | `halteres-neoprene-2x5kg.webp` | Wikimedia Commons | Cyril Saulnier c_reel | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Pair_of_8kg_dumbbells_(Unsplash).jpg) |
+| `gourde-isotherme-750ml` | `gourde-isotherme-750ml.webp` | Wikimedia Commons | Tikboodle | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Polar_Bottle%C2%AE_Insulated_Bottles.JPG) |
+| `sac-de-sport-adventure-40l` | `sac-de-sport-adventure-40l.webp` | Wikimedia Commons | Astrid Carlsen (WMNO) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Gym_bag_Wikimedia_Norga.jpg) |
+| `chaussettes-de-sport-lot-de-3` | `chaussettes-de-sport-lot-de-3.webp` | Wikimedia Commons | Mike Mozart from Funny YouTube, USA | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Gatorade_(14762309810)_(athletic_socks).jpg) |
+| `protege-tibias-football-pro` | `protege-tibias-football-pro.webp` | Wikimedia Commons | Luxo | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | [Voir](https://commons.wikimedia.org/wiki/File:Schienbeinsch%C3%BCtzer_adidas.png) |
+| `gants-gardien-de-but-gripmax` | `gants-gardien-de-but-gripmax.webp` | Wikimedia Commons | Walter Mains | [Public domain](https://commons.wikimedia.org/wiki/Commons:Public_domain) | [Voir](https://commons.wikimedia.org/wiki/File:Football_Gloves_Cone1.jpg) |
+| `panier-de-basketball-reglable` | `panier-de-basketball-reglable.webp` | Wikimedia Commons | Andy Hu humadethis | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Freestanding_basketball_net_(Unsplash).jpg) |
+| `ballon-basketball-indoor-tf-1000` | `ballon-basketball-indoor-tf-1000.webp` | Unsplash | Andrey Matveev | [Unsplash License](https://unsplash.com/license) | [Voir](https://unsplash.com/photos/zKoUhqOIw9M) |
+| `filet-de-panier-renforce` | `filet-de-panier-renforce.webp` | Wikimedia Commons | AL.Eyad from Cambridge, Canada | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Basketball_Net_(23599986481).jpg) |
+| `protege-dents-basketball` | `protege-dents-basketball.webp` | Wikimedia Commons | 193860ftg | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Mouthguard.jpg) |
+| `brassard-de-compression-edition-limitee` | `brassard-de-compression-edition-limitee.webp` | Wikimedia Commons | Staff photographer | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Voir](https://commons.wikimedia.org/wiki/File:Lymphedema_Compression_sleeve_November_2106_Second_Skin_016.jpg) |

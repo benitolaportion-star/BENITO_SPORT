@@ -40,6 +40,14 @@ check('format_prix() contient FC', str_contains(format_prix(1500), 'FC'));
 check('format_prix() sépare les milliers', str_contains(format_prix(1500), '1') && str_contains(format_prix(1500), '500'));
 check('extrait() tronque', mb_strlen(extrait(str_repeat('a', 200), 50)) <= 51);
 check('generer_numero_commande() respecte le format', preg_match('/^BS-\d{8}-[A-F0-9]{6}$/', generer_numero_commande()) === 1);
+check('image_produit() convertit un SVG legacy en WebP', str_ends_with(image_produit('assets/images/produits/ballon-football-match-pro.svg'), 'assets/images/produits/photos/ballon-football-match-pro.webp'));
+check('image_produit() replie sur placeholder si photo absente', str_ends_with(image_produit('assets/images/produits/inexistant-photo.webp'), 'assets/images/produits/placeholder.svg'));
+
+echo "\n-- Livraison RDC & suivi --\n";
+check('26 provinces RDC déclarées', count(provinces_rdc()) === 26);
+check('10 statuts de commande déclarés', count(statuts_commande()) === 10);
+check('Libellés de statut en français', libelle_statut_commande('en_cours_livraison') === 'En cours de livraison');
+check('Normalisation des accents', normaliser_texte_destination('Équateur  /  Butembo') === 'equateur / butembo');
 
 echo "\n-- Validation serveur --\n";
 check('Email valide accepté', valider_email('client@example.cd'));
@@ -96,6 +104,14 @@ try {
 
     $index = $pdo->query("SHOW INDEX FROM produits")->fetchAll();
     check('Index présents sur produits', count($index) >= 3);
+
+    $tablesRdc = ['zones_livraison', 'commande_statuts_historique', 'paiements'];
+    foreach ($tablesRdc as $t) {
+        check("Table $t présente", in_array($t, $tables, true));
+    }
+    check('26 zones provinciales sans tarif inventé', (int) $pdo->query("SELECT COUNT(*) FROM zones_livraison WHERE frais IS NULL AND confirmation_requise = 1")->fetchColumn() === 26);
+    $devis = calculer_frais_livraison($pdo, 'Kinshasa', 'Kinshasa');
+    check('Devis sans tarif => frais à confirmer', $devis['statut'] === 'a_confirmer' && $devis['confirmation_requise'] === true);
 } catch (Throwable $e) {
     check('Connexion base de données', false, $e->getMessage());
 }

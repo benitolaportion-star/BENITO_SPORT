@@ -10,31 +10,23 @@
  */
 
 declare(strict_types=1);
-
-// --- Environnement -------------------------------------------------
 define('APP_NAME', 'BENITO SPORT');
 define('APP_DEBUG', getenv('APP_DEBUG') === '1');
 define('APP_TIMEZONE', 'Africa/Kinshasa');
-
-// --- Chemins et URL ------------------------------------------------
 define('ROOT_PATH', dirname(__DIR__));
 define('BASE_URL', rtrim(getenv('BASE_URL') ?: '/benito_sport', '/'));
 define('UPLOAD_DIR', ROOT_PATH . '/uploads/produits');
 define('UPLOAD_URL', BASE_URL . '/uploads/produits');
-
-// --- Devise --------------------------------------------------------
 define('DEVISE', getenv('DEVISE') ?: 'FC');
 define('DEVISE_SYMBOL', DEVISE === 'USD' ? '$' : 'FC');
-define('FRAIS_LIVRAISON', DEVISE === 'USD' ? 5 : 5000);
-
-// --- Erreurs -------------------------------------------------------
+// Frais de livraison par défaut (fallback uniquement si aucune zone n'est configurée).
+// Les commandes utilisent en priorité le module zones_livraison.
+define('FRAIS_LIVRAISON_DEFAUT', DEVISE === 'USD' ? 5 : 5000);
 date_default_timezone_set(APP_TIMEZONE);
 error_reporting(E_ALL);
 ini_set('display_errors', APP_DEBUG ? '1' : '0');
 ini_set('log_errors', '1');
 ini_set('error_log', ROOT_PATH . '/storage_errors.log');
-
-// --- Sessions sécurisées ------------------------------------------
 if (session_status() === PHP_SESSION_NONE) {
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     session_set_cookie_params([
@@ -48,8 +40,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_name('BENITOSPORTSESS');
     session_start();
 }
-
-// --- En-têtes de sécurité -----------------------------------------
 if (!headers_sent()) {
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');

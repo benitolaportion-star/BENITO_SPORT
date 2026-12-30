@@ -91,9 +91,16 @@ cd /opt/lampp/htdocs/benito_sport && /opt/lampp/bin/php tests/test_http.php
 
 Voir `CHECKLIST.md` pour le détail. Résumé :
 
-- Toutes les fonctionnalités obligatoires sont implémentées.
-- Tests : `test_unites.php` (34) et `test_http.php` (57) réussis sur un environnement
-  PHP 8.2 + MariaDB isolés.
+- Toutes les fonctionnalités obligatoires sont implémentées, y compris la livraison
+  nationale RDC (26 provinces, frais à confirmer, 10 statuts, suivi public, historique).
+- 26 photographies produits WebP locales dans `assets/images/produits/photos/`
+  avec crédits et licences dans `CREDITS.md`.
+- Tests : `test_unites.php` (45) et `test_http.php` (84) réussis sur un environnement
+  PHP 8.2 + MariaDB isolés (base `benito_sport_stage`).
+- Base réelle XAMPP `benito_sport_db` migrée sans suppression vers 9 tables et
+  26 chemins WebP via `database/migrations/2026_12_17_livraison_rdc.sql` puis
+  `database/migrations/2026_12_28_photos_webp.sql` ; `AddType image/webp .webp`
+  configuré dans `.htaccess`.
 - Les services XAMPP réels n'ont pas pu être démarrés dans la session de build
   (permissions), mais la configuration cible est documentée et standard.
 - Dépôt Git local initialisé ; dépôt distant non créé.

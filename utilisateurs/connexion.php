@@ -1,16 +1,13 @@
 <?php
-/**
- * BENITO SPORT - Connexion utilisateur
- * ---------------------------------------------------------------
- * Vérifie le mot de passe haché, le statut du compte et régénère
- * l'identifiant de session pour éviter la fixation de session.
- */
-
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/init.php';
 
 if (is_logged_in()) {
-    redirect('index.php');
+    redirect(destination_retour($_SESSION['redirect_after_login'] ?? 'index.php'));
+}
+
+if (isset($_GET['retour'])) {
+    $_SESSION['redirect_after_login'] = destination_retour((string) $_GET['retour']);
 }
 
 $page_title = 'Connexion';
@@ -25,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!valider_email($email) || $motDePasse === '') {
         $erreurs[] = 'Veuillez saisir une adresse e-mail et un mot de passe valides.';
     } else {
-        // Petite limitation des tentatives, stockée en session (aucune donnée privée).
         $_SESSION['login_attempts'] = $_SESSION['login_attempts'] ?? ['count' => 0, 'time' => time()];
         if (time() - (int) $_SESSION['login_attempts']['time'] > 900) {
             $_SESSION['login_attempts'] = ['count' => 0, 'time' => time()];
@@ -50,9 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     unset($_SESSION['login_attempts']);
                     flash('success', 'Bienvenue ' . $utilisateur['prenom'] . ' !');
 
-                    $destination = trim((string) ($_SESSION['redirect_after_login'] ?? 'index.php'));
+                    $destination = destination_retour($_SESSION['redirect_after_login'] ?? 'index.php');
                     unset($_SESSION['redirect_after_login']);
-                    $destination = $destination !== '' && str_starts_with($destination, '/') ? ltrim($destination, '/') : 'index.php';
                     redirect($destination);
                 }
             } catch (Throwable $e) {

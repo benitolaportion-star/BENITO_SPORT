@@ -1,9 +1,5 @@
 <?php
-/**
- * Formulaire produit réutilisable (admin).
- * Variables : $form_donnees, $form_erreurs, $form_action, $form_bouton,
- *             $form_image_actuelle, $categories
- */
+declare(strict_types=1);
 $form_donnees = $form_donnees ?? [];
 $form_erreurs = $form_erreurs ?? [];
 $form_action = $form_action ?? '';

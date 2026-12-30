@@ -30,8 +30,8 @@ Ouvrir deux onglets :
 
 ### 2.1 Accueil
 
-- Montrer la bannière, les catégories, les produits vedettes et les promotions.
-- Souligner l'identité visuelle (noir/vert) et le responsive (réduire la fenêtre).
+- Montrer la bannière, les catégories, les produits vedettes et les promotions, ainsi que les photographies produits locales.
+- Souligner l'identité visuelle (noir/vert), la couverture nationale (26 provinces) et le responsive (réduire la fenêtre).
 
 ### 2.2 Catalogue
 
@@ -55,14 +55,28 @@ Ouvrir deux onglets :
 - Tenter une quantité supérieure au stock : un message de refus doit s'afficher.
 - Supprimer une ligne, puis remettre l'article.
 
-### 2.5 Commande
+### 2.5 Compte requis pour commander (panier conservé)
 
-- Cliquer sur **Commander**.
-- Remplir les informations de livraison.
-- Valider : la commande est créée, le stock diminue, le panier se vide.
-- Noter le numéro de commande affiché (format `BS-AAAAMMJJ-XXXXXX`).
+- Sans se connecter, ajouter un article et cliquer sur **Commander**.
+- Observer l'écran « Un compte est nécessaire pour valider votre commande » : le panier reste affiché, aucun paiement ni commande n'est demandé.
+- Tester aussi l'accès direct à `commande.php` dans la barre d'adresse : le même écran s'affiche ; une requête POST directe est refusée (HTTP 403).
+- Cliquer sur **Se connecter** (ou **Créer un compte**) : après authentification, la page de commande s'ouvre avec le panier intact.
 
-### 2.6 Compte client
+### 2.6 Commande
+
+- Cliquer sur **Commander** depuis le panier (ou rester sur la page ouverte après connexion).
+- Remplir les informations de livraison RDC : province (26 au choix), ville/territoire (suggestions adaptées à la province), commune/quartier, repère, nom et téléphone du destinataire.
+- Constater l'affichage « Frais de livraison à confirmer » si aucune zone tarifée n'est configurée (aucun tarif inventé), et le paiement simulé.
+- Valider : la commande est créée avec un numéro de suivi `BS-TRK-...`, le stock diminue, le panier se vide.
+- Noter le numéro de commande (`BS-AAAAMMJJ-XXXXXX`) et le numéro de suivi (`BS-TRK-XXXXXX`).
+
+### 2.7 Suivi public
+
+- Ouvrir `suivi.php` (lien présent sur la page de confirmation).
+- Saisir le numéro de suivi et l'e-mail de la commande : la progression et l'historique s'affichent, sans adresse ni téléphone.
+- Tester un couple invalide : accès refusé.
+
+### 2.8 Compte client
 
 - Se connecter avec `client@benito-sport.cd` / `Client123!`.
 - Ouvrir **Mon profil** : modifier une information.
@@ -101,11 +115,19 @@ Ouvrir deux onglets :
 
 ### 3.5 Commandes
 
-- Ouvrir la commande créée plus tôt.
-- Changer son statut (en attente → confirmée → expédiée → livrée).
-- Vérifier la mise à jour côté client (historique).
+- Rechercher la commande par son numéro de suivi `BS-TRK-...`.
+- Ouvrir la commande créée plus tôt : observer la province, les champs RDC, le statut des frais et la trace du paiement simulé.
+- Changer son statut parmi les 10 étapes (ex. en attente → confirmée → en préparation → expédiée → en cours de livraison → livrée) avec un commentaire : l'historique s'allonge à chaque étape.
+- Confirmer manuellement les frais de livraison : le total est recalculé côté serveur et l'événement est tracé dans l'historique.
+- Vérifier la mise à jour côté client (historique et `suivi.php`).
 
-### 3.6 Utilisateurs
+### 3.6 Zones de livraison
+
+- Ouvrir **Zones de livraison** : montrer les 26 provinces sans tarif inventé (`Tarif à confirmer par BENITO SPORT`).
+- Créer ou modifier une zone tarifée pour une province (frais + délai) puis désactiver la zone de test.
+- Souligner qu'aucune suppression de zone n'est proposée.
+
+### 3.7 Utilisateurs
 
 - Montrer la liste, les rôles et statuts.
 - Désactiver un compte de test, puis vérifier que la connexion est refusée.
@@ -141,7 +163,7 @@ Puis, si un serveur de test est lancé :
 /opt/lampp/bin/php tests/test_http.php
 ```
 
-Résultats attendus : **34/34** et **57/57**.
+Résultats attendus : **45/45** et **100/100**.
 
 ---
 
@@ -162,4 +184,6 @@ Résultats attendus : **34/34** et **57/57**.
 - Sécurité testée (CSRF, XSS, injection, upload, rôles).
 - Interface responsive et cohérente.
 - Documentation, checklist et tests fournis.
+- Livraison nationale RDC (26 provinces), frais à confirmer sans tarif inventé, suivi public et historique des statuts.
+- Photographies produits locales optimisées et crédits/licences documentés.
 - Paiement simulé, conformément au cadre académique.

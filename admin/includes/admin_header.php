@@ -1,8 +1,5 @@
 <?php
-/**
- * BENITO SPORT - En-tête de l'espace administrateur
- * Variables attendues : $page_title, $admin_active
- */
+declare(strict_types=1);
 if (!defined('APP_NAME')) {
     require_once __DIR__ . '/../../includes/init.php';
 }
@@ -42,6 +39,7 @@ $messages_flash = recuperer_flash();
     <li><a href="<?= url('admin/categories.php') ?>" class="<?= $admin_active === 'categories' ? 'active' : '' ?>"><i class="bi bi-tags"></i>Catégories</a></li>
     <li class="nav-section">Ventes</li>
     <li><a href="<?= url('admin/commandes.php') ?>" class="<?= $admin_active === 'commandes' ? 'active' : '' ?>"><i class="bi bi-receipt"></i>Commandes</a></li>
+    <li><a href="<?= url('admin/livraison-zones.php') ?>" class="<?= $admin_active === 'livraison' ? 'active' : '' ?>"><i class="bi bi-geo-alt"></i>Zones de livraison</a></li>
     <li><a href="<?= url('admin/utilisateurs.php') ?>" class="<?= $admin_active === 'utilisateurs' ? 'active' : '' ?>"><i class="bi bi-people"></i>Utilisateurs</a></li>
     <li class="nav-section">Boutique</li>
     <li><a href="<?= url('index.php') ?>"><i class="bi bi-shop"></i>Voir le site</a></li>

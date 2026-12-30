@@ -9,19 +9,20 @@ require_admin();
 
 $page_title = 'Commandes';
 $admin_active = 'commandes';
-$statuts = ['en_attente', 'confirmee', 'expediee', 'livree', 'annulee'];
+$statuts = statuts_commande();
+$utilisateur = current_user();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verifier();
     $action = (string) ($_POST['action'] ?? '');
     $id = (int) ($_POST['id'] ?? 0);
     $nouveauStatut = (string) ($_POST['statut'] ?? '');
+    $commentaire = trim((string) ($_POST['commentaire'] ?? ''));
 
     if ($action === 'statut' && $id > 0 && in_array($nouveauStatut, $statuts, true)) {
         try {
-            $stmt = db()->prepare('UPDATE commandes SET statut = ? WHERE id = ?');
-            $stmt->execute([$nouveauStatut, $id]);
-            flash('success', 'Statut de la commande mis à jour.');
+            $ok = changer_statut_commande(db(), $id, $nouveauStatut, mb_substr($commentaire, 0, 255), (int) $utilisateur['id']);
+            flash($ok ? 'success' : 'danger', $ok ? 'Statut de la commande mis à jour.' : 'Statut ou commande invalide.');
         } catch (Throwable $e) {
             error_log('commande statut : ' . $e->getMessage());
             flash('danger', 'Impossible de mettre à jour le statut.');
@@ -37,9 +38,9 @@ $statut = (string) ($_GET['statut'] ?? '');
 $where = ['1=1'];
 $params = [];
 if ($q !== '') {
-    $where[] = '(c.numero_commande LIKE ? OR c.nom_complet LIKE ? OR c.email LIKE ?)';
+    $where[] = '(c.numero_commande LIKE ? OR c.numero_suivi LIKE ? OR c.nom_complet LIKE ? OR c.email LIKE ?)';
     $motif = '%' . $q . '%';
-    array_push($params, $motif, $motif, $motif);
+    array_push($params, $motif, $motif, $motif, $motif);
 }
 if (in_array($statut, $statuts, true)) {
     $where[] = 'c.statut = ?';
@@ -66,7 +67,7 @@ require __DIR__ . '/includes/admin_header.php';
   <form method="get" action="<?= url('admin/commandes.php') ?>" class="row g-2 align-items-end">
     <div class="col-md-6">
       <label class="form-label small" for="q">Recherche</label>
-      <input type="search" id="q" name="q" class="form-control" value="<?= e($q) ?>" placeholder="Numéro, nom ou e-mail">
+      <input type="search" id="q" name="q" class="form-control" value="<?= e($q) ?>" placeholder="Numéro, suivi, nom ou e-mail">
     </div>
     <div class="col-md-3">
       <label class="form-label small" for="statut">Statut</label>
@@ -92,16 +93,17 @@ require __DIR__ . '/includes/admin_header.php';
   <?php else: ?>
     <div class="table-responsive">
       <table class="table align-middle mb-0">
-        <thead><tr><th>Numéro</th><th>Client</th><th>Date</th><th class="text-center">Articles</th><th class="text-end">Total</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+        <thead><tr><th>Numéro / suivi</th><th>Client / destination</th><th>Date</th><th class="text-center">Articles</th><th class="text-end">Total</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
         <tbody>
           <?php foreach ($commandes as $cmd): ?>
             <tr>
-              <td class="fw-semibold small"><?= e($cmd['numero_commande']) ?></td>
-              <td class="small"><?= e($cmd['nom_complet']) ?><span class="d-block text-muted"><?= e($cmd['email']) ?></span></td>
+              <td class="fw-semibold small"><?= e($cmd['numero_commande']) ?><span class="d-block text-muted fw-normal"><?= e($cmd['numero_suivi'] ?? '—') ?></span></td>
+              <td class="small"><?= e($cmd['destinataire_nom'] ?: $cmd['nom_complet']) ?><span class="d-block text-muted"><?= e($cmd['province'] ?: 'Province non précisée') ?> · <?= e($cmd['ville']) ?></span></td>
               <td class="small"><?= e(date('d/m/Y H:i', strtotime($cmd['created_at']))) ?></td>
               <td class="text-center"><?= (int) $cmd['nb_articles'] ?></td>
-              <td class="text-end fw-semibold small"><?= e(format_prix($cmd['total'])) ?></td>
+              <td class="text-end fw-semibold small"><?= e(format_prix($cmd['total'])) ?><?php if (($cmd['frais_livraison_statut'] ?? '') === 'a_confirmer'): ?><span class="d-block text-warning fw-normal">Frais à confirmer</span><?php endif; ?></td>
               <td>
+                <span class="badge bg-<?= e(badge_statut_commande($cmd['statut'])) ?> mb-2"><?= e(libelle_statut_commande($cmd['statut'])) ?></span>
                 <form action="<?= url('admin/commandes.php') ?>" method="post" class="d-flex gap-1 align-items-center">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="statut">

@@ -1,16 +1,13 @@
 <?php
-/**
- * BENITO SPORT - Confirmation de commande
- * Affiche une commande au client qui vient de valider (via la session)
- * ou au propriétaire connecté. Aucun accès anonyme arbitraire.
- */
-
 declare(strict_types=1);
 require_once __DIR__ . '/includes/init.php';
+
+require_login();
 
 $numero = trim((string) ($_GET['numero'] ?? ''));
 $commande = null;
 $details = [];
+$historique = [];
 
 if ($numero !== '') {
     try {
@@ -31,6 +28,9 @@ if ($numero !== '') {
                 $stmt = db()->prepare('SELECT * FROM details_commande WHERE commande_id = ? ORDER BY id');
                 $stmt->execute([(int) $commande['id']]);
                 $details = $stmt->fetchAll();
+                $stmt = db()->prepare('SELECT * FROM commande_statuts_historique WHERE commande_id = ? ORDER BY created_at ASC, id ASC');
+                $stmt->execute([(int) $commande['id']]);
+                $historique = $stmt->fetchAll();
             }
         } else {
             http_response_code(404);
@@ -43,7 +43,6 @@ if ($numero !== '') {
 $page_title = $commande ? 'Commande confirmée' : 'Commande introuvable';
 require_once __DIR__ . '/includes/header.php';
 ?>
-
 <section class="section">
   <div class="container">
     <?php if (!$commande): ?>
@@ -60,10 +59,12 @@ require_once __DIR__ . '/includes/header.php';
       <div class="card-soft p-4 p-lg-5 auth-wrap text-center mb-4">
         <div class="feature-icon mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;"><i class="bi bi-check2-circle"></i></div>
         <h1 class="h3 fw-bold mb-2">Merci, votre commande est enregistrée !</h1>
-        <p class="text-muted mb-1">Numéro de commande :</p>
-        <p class="fs-4 fw-bold text-benito mb-3"><?= e($commande['numero_commande']) ?></p>
+        <p class="text-muted mb-1">Numéro de commande : <span class="fw-bold text-dark"><?= e($commande['numero_commande']) ?></span></p>
+        <p class="text-muted mb-2">Numéro de suivi :</p>
+        <p class="fs-4 fw-bold text-benito mb-3"><?= e($commande['numero_suivi'] ?? '—') ?></p>
         <span class="badge bg-<?= e(badge_statut_commande($commande['statut'])) ?> badge-status"><?= e(libelle_statut_commande($commande['statut'])) ?></span>
-        <p class="text-muted mt-3 mb-0">Un e-mail de confirmation serait envoyé en production. Ce projet est une simulation académique : aucun paiement réel n'a été effectué.</p>
+        <p class="mt-3 mb-1"><a href="<?= url('suivi.php') ?>" class="btn btn-sm btn-outline-benito"><i class="bi bi-geo-alt me-1"></i>Suivre cette commande</a></p>
+        <p class="text-muted mt-2 mb-0">Paiement simulé (projet académique) : aucune transaction bancaire réelle n'a été effectuée.</p>
       </div>
 
       <div class="row g-4">
@@ -91,21 +92,46 @@ require_once __DIR__ . '/includes/header.php';
               </table>
             </div>
             <div class="summary-row mt-3"><span>Sous-total</span><span><?= e(format_prix($commande['sous_total'])) ?></span></div>
-            <div class="summary-row"><span>Livraison</span><span><?= e(format_prix($commande['frais_livraison'])) ?></span></div>
+            <div class="summary-row"><span>Livraison</span><span><?= ($commande['frais_livraison_statut'] ?? 'fixe') === 'a_confirmer' && (float)$commande['frais_livraison'] <= 0 ? '<span class="text-warning">À confirmer</span>' : e(format_prix($commande['frais_livraison'])) ?></span></div>
+            <?php if (($commande['frais_livraison_statut'] ?? '') === 'a_confirmer'): ?>
+              <div class="small text-warning">Frais de livraison à confirmer par BENITO SPORT.</div>
+            <?php endif; ?>
             <hr>
             <div class="summary-row align-items-center"><span class="fw-bold">Total</span><span class="summary-total"><?= e(format_prix($commande['total'])) ?></span></div>
           </div>
+
+          <div class="card-soft p-4 mt-4">
+            <h5 class="fw-bold mb-3">Suivi de la commande</h5>
+            <?php if (empty($historique)): ?>
+              <p class="text-muted mb-0">Aucun historique disponible.</p>
+            <?php else: ?>
+              <ul class="list-unstyled mb-0 d-grid gap-2">
+                <?php foreach ($historique as $h): ?>
+                  <li class="small border-start border-3 ps-3">
+                    <span class="fw-semibold"><?= e(libelle_statut_commande($h['nouveau_statut'])) ?></span>
+                    <span class="text-muted"> — <?= e(date('d/m/Y H:i', strtotime($h['created_at']))) ?></span>
+                    <?php if (!empty($h['commentaire'])): ?><div class="text-muted"><?= e($h['commentaire']) ?></div><?php endif; ?>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
+            <?php endif; ?>
+          </div>
         </div>
+
         <div class="col-lg-5">
           <div class="card-soft p-4">
             <h5 class="fw-bold mb-3">Livraison</h5>
             <ul class="list-unstyled small mb-0 d-grid gap-2">
-              <li><strong>Destinataire :</strong> <?= e($commande['nom_complet']) ?></li>
+              <li><strong>Destinataire :</strong> <?= e($commande['destinataire_nom'] ?: $commande['nom_complet']) ?></li>
+              <li><strong>Téléphone :</strong> <?= e($commande['destinataire_telephone'] ?: $commande['telephone']) ?></li>
               <li><strong>E-mail :</strong> <?= e($commande['email']) ?></li>
-              <li><strong>Téléphone :</strong> <?= e($commande['telephone']) ?></li>
-              <li><strong>Adresse :</strong> <?= e($commande['adresse']) ?>, <?= e($commande['ville']) ?> <?= e($commande['code_postal'] ?? '') ?></li>
+              <li><strong>Province :</strong> <?= e($commande['province'] ?: '—') ?></li>
+              <li><strong>Ville / territoire :</strong> <?= e($commande['ville']) ?></li>
+              <li><strong>Commune / quartier :</strong> <?= e($commande['commune_quartier'] ?: '—') ?></li>
+              <li><strong>Adresse :</strong> <?= e($commande['adresse']) ?></li>
+              <li><strong>Point de repère :</strong> <?= e($commande['reference_adresse'] ?: '—') ?></li>
               <li><strong>Pays :</strong> <?= e($commande['pays']) ?></li>
-              <li><strong>Paiement :</strong> à la livraison (simulation)</li>
+              <li><strong>Paiement :</strong> <?= e(methode_paiement_libelle((string)$commande['methode_paiement'])) ?> (<?= e(statut_paiement_libelle((string)($commande['paiement_statut'] ?? 'simule'))) ?>)</li>
               <li><strong>Date :</strong> <?= e(date('d/m/Y H:i', strtotime($commande['created_at']))) ?></li>
             </ul>
             <?php if (!empty($commande['notes'])): ?>
@@ -123,5 +149,4 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
   </div>
 </section>
-
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

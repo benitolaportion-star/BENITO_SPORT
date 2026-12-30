@@ -21,7 +21,7 @@ if ($slug !== '') {
                 "SELECT p.*, c.nom AS categorie_nom, c.slug AS categorie_slug
                  FROM produits p JOIN categories c ON c.id = p.categorie_id
                  WHERE p.categorie_id = ? AND p.id <> ? AND p.statut = 'actif'
-                 ORDER BY p.vedette DESC, RAND() LIMIT 4"
+                  ORDER BY p.vedette DESC, p.id LIMIT 4"
             );
             $stmt->execute([(int) $produit['categorie_id'], (int) $produit['id']]);
             $similaires = $stmt->fetchAll();
@@ -59,7 +59,6 @@ $promo = ($produit['prix_promo'] !== null && (float) $produit['prix_promo'] > 0 
 $prixActuel = $promo ?? $prix;
 $stock = (int) $produit['stock'];
 
-// Construction des options de taille à partir de la valeur du produit
 $taillesOptions = [];
 $tailleBrute = trim((string) ($produit['taille'] ?? ''));
 if ($tailleBrute !== '') {
@@ -80,7 +79,6 @@ if ($tailleBrute !== '') {
     }
 }
 
-// Couleurs : on sépare les variantes éventuelles
 $couleursOptions = [];
 $couleurBrute = trim((string) ($produit['couleur'] ?? ''));
 if ($couleurBrute !== '') {
@@ -116,8 +114,8 @@ require_once __DIR__ . '/includes/header.php';
         <div class="product-cat mb-2"><?= e($produit['categorie_nom']) ?></div>
         <h1 class="fw-bold mb-2"><?= e($produit['nom']) ?></h1>
         <div class="d-flex align-items-center gap-2 mb-3">
-          <span class="text-warning"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></span>
-          <span class="text-muted small">Sélection BENITO SPORT</span>
+          <span class="badge bg-light text-dark border">Réf. BS-<?= str_pad((string) $produit['id'], 4, '0', STR_PAD_LEFT) ?></span>
+          <span class="text-muted small"><?= e($produit['categorie_nom']) ?></span>
         </div>
 
         <div class="d-flex align-items-baseline gap-3 mb-3">
@@ -205,8 +203,8 @@ require_once __DIR__ . '/includes/header.php';
         <?php endif; ?>
 
         <div class="row g-3 mt-3">
-          <div class="col-6"><div class="feature-item"><div class="feature-icon"><i class="bi bi-truck"></i></div><div><h6 class="small">Livraison</h6><p class="small">Kinshasa & Lubumbashi</p></div></div></div>
-          <div class="col-6"><div class="feature-item"><div class="feature-icon"><i class="bi bi-cash-coin"></i></div><div><h6 class="small">Paiement</h6><p class="small">À la livraison</p></div></div></div>
+          <div class="col-6"><div class="feature-item"><div class="feature-icon"><i class="bi bi-truck"></i></div><div><h6 class="small">Livraison RDC</h6><p class="small">Frais calculés par province et ville</p></div></div></div>
+          <div class="col-6"><div class="feature-item"><div class="feature-icon"><i class="bi bi-cash-coin"></i></div><div><h6 class="small">Paiement</h6><p class="small">Simulation, aucun débit réel</p></div></div></div>
         </div>
       </div>
     </div>

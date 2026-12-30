@@ -6,7 +6,7 @@ Statuts :
 - [x] Terminé et vérifié
 - [!] Problème ou test non concluant
 
-Dernière mise à jour : session de build finale.
+Dernière mise à jour : session de finalisation (30 décembre 2026).
 
 ---
 
@@ -19,8 +19,8 @@ Dernière mise à jour : session de build finale.
 - [x] Point d'entrée commun `includes/init.php`
 - [x] Connexion PDO centralisée (singleton `db()`)
 - [x] Aucun framework interdit (Laravel, WordPress, Node.js) utilisé
-- [!] Démarrage d'Apache/MySQL XAMPP réel : non testé ici (sudo avec mot de passe requis).
-      Validation effectuée avec une instance MariaDB isolée + serveur PHP `-S`.
+- [x] Apache/MySQL XAMPP réel actifs et vérifiés en HTTP (`http://127.0.0.1/benito_sport/`).
+      Le redémarrage final après changements nécessite `sudo /opt/lampp/lampp restart` (mot de passe requis).
 
 ## 2. Identité visuelle et accueil
 
@@ -31,7 +31,7 @@ Dernière mise à jour : session de build finale.
 - [x] Catégories principales affichées
 - [x] Produits populaires et nouveautés
 - [x] Liens vers le catalogue, promotions, catégories
-- [x] Pied de page professionnel (liens, contact, mentions paiement simulé)
+- [x] Pied de page professionnel et honnête (liens, suivi, mentions paiement simulé, sans fausse adresse ni téléphone)
 - [x] Devise franc congolais (FC) configurable en USD via `DEVISE`
 - [x] Animations discrètes (CSS, sans dépendance lourde)
 
@@ -41,7 +41,8 @@ Dernière mise à jour : session de build finale.
 - [x] 26 produits de démonstration (25 actifs + 1 inactif)
 - [x] Produit : nom, description, prix, image, catégorie, stock, date, statut
 - [x] Tailles, couleurs et variantes affichées
-- [x] Images locales (SVG) + placeholder documenté
+- [x] 26 photographies locales optimisées (WebP 800 × 800) + crédits/licences (`photos/CREDITS.md`)
+- [x] Illustrations SVG pour les catégories + `placeholder.svg` documenté
 - [x] Filtre par catégorie
 - [x] Recherche par nom / description / marque
 - [x] Tri (populaires, nouveautés, promo, prix, nom)
@@ -78,6 +79,16 @@ Dernière mise à jour : session de build finale.
 - [x] Page de confirmation protégée (session / propriétaire / admin)
 - [x] Consultation ultérieure via l'historique client
 - [x] Paiement simulé (aucun débit réel)
+- [x] Livraison nationale RDC : 26 provinces, ville/territoire, commune/quartier, repère, coordonnées
+- [x] Frais de livraison à confirmer si aucune zone tarifée (aucun tarif inventé)
+- [x] Numéro de suivi unique `BS-TRK-...` et page publique `suivi.php` (numéro + e-mail)
+- [x] 10 statuts de commande et historique transactionnel des changements
+- [x] Confirmation manuelle des frais par l'admin avec recalcul du total et tracabilité
+- [x] Panier libre pour les visiteurs, conservé intégralement après connexion/inscription
+- [x] Commande impossible sans compte, y compris par accès direct à `commande.php` (GET écran dédié, POST 403)
+- [x] `confirmation.php` protégé par `require_login()`
+- [x] Jeton anti-double-commande : un double clic ne recrée pas de commande
+- [x] Suggestions de villes issues des zones actives de la province sélectionnée
 
 ## 6. Espace utilisateur
 
@@ -98,7 +109,8 @@ Dernière mise à jour : session de build finale.
 - [x] CRUD produits (liste, ajout, modification, suppression)
 - [x] Téléversement d'image produit sécurisé
 - [x] Gestion des catégories (ajout, modification, suppression protégée)
-- [x] Gestion des commandes (liste, filtre, détail, changement de statut)
+- [x] Gestion des commandes (liste, filtre par numéro de suivi, détail, 10 statuts + historique, confirmation des frais)
+- [x] Gestion des zones de livraison (26 provinces, création/modification/désactivation, sans suppression)
 - [x] Gestion des utilisateurs (rôle, statut)
 - [x] Anti-verrouillage : l'admin ne peut pas retirer ses propres droits
 - [x] `require_admin()` sur chaque page admin
@@ -107,7 +119,8 @@ Dernière mise à jour : session de build finale.
 ## 8. Base de données
 
 - [x] Base `benito_sport_db`
-- [x] Tables `utilisateurs`, `categories`, `produits`, `panier`, `commandes`, `details_commande`
+- [x] Tables `utilisateurs`, `categories`, `produits`, `panier`, `commandes`, `details_commande`, `zones_livraison`, `commande_statuts_historique`, `paiements`
+- [x] Migrations idempotentes et non destructives : `2026_12_17_livraison_rdc.sql`, `2026_12_28_photos_webp.sql`, `2026_12_30_descriptions_produits.sql`
 - [x] Clés primaires et clés étrangères
 - [x] Contraintes d'intégrité (CHECK, UNIQUE)
 - [x] Types adaptés (DECIMAL pour les prix, ENUM pour rôles/statuts)
@@ -149,19 +162,23 @@ Dernière mise à jour : session de build finale.
 ## 11. Tests et audit
 
 - [x] `php -l` sur tous les fichiers PHP : aucune erreur
-- [x] Import SQL sur MariaDB : réussi (6 tables, 26 produits, 6 catégories, 3 comptes)
-- [x] Tests unitaires : 34/34 réussis
-- [x] Tests d'intégration HTTP : 57/57 réussis
+- [x] Import SQL sur MariaDB isolé : réussi (9 tables, 26 produits, 26 zones, 6 catégories, 3 comptes)
+- [x] Tests unitaires : 45/45 réussis
+- [x] Tests d'intégration HTTP : 100/100 réussis (base jetable `benito_sport_test`)
+- [x] Tests visiteur : panier conservé, GET `commande.php` bloqué, POST `commande.php` 403, retour après connexion
 - [x] Test d'injection SQL (requête préparée)
 - [x] Test anti-survente et rollback de transaction
 - [x] Test contrôle de propriété des commandes
 - [x] Test CSRF (POST sans jeton → 403)
 - [x] Test upload malveillant refusé
 - [x] Test CRUD admin (création, modification, suppression)
-- [x] Test changement de statut de commande
+- [x] Test changement de statut de commande + historique
+- [x] Test suivi public (valide et invalide), refus de divulgation d'adresse/téléphone
+- [x] Test zones de livraison (création, désactivation, aucune suppression)
+- [x] Test confirmation manuelle des frais et recalcul du total
 - [x] Test déconnexion / accès profil après déconnexion
-- [!] Tests sur les services XAMPP réels non exécutés ici (permissions sudo),
-      mais reproductibles avec les commandes du README.
+- [x] Contrôles HTTP effectués sur le serveur XAMPP réel (pages, WebP `image/webp`, blocage invité) ;
+      la suite complète de tests reste reproductible après `sudo /opt/lampp/lampp restart`.
 
 ## 12. Documentation et rapport
 
@@ -195,7 +212,10 @@ Dernière mise à jour : session de build finale.
 |---|---|
 | Fonctionnalités obligatoires | Terminées et testées (HTTP + unités) |
 | Sécurité | Mise en œuvre et testée sur les points clés |
-| Base de données | Créée, importée, contraintes vérifiées |
+| Base de données | 9 tables, contraintes vérifiées ; script d'import complet fourni |
+| Validation isolée | `benito_sport_test` recréée depuis le script importable ; 45 unitaires + 100 HTTP réussis |
+| Base réelle XAMPP | `benito_sport_db` migrée sans suppression : 9 tables, 26 WebP, 26 descriptions personnalisées, données conservées |
+| Photographies | 26 WebP locaux, `Content-Type: image/webp`, crédits et licences documentés |
 | Responsive | Implémenté, validation visuelle finale à faire |
-| XAMPP réel | Non démarré ici (permissions), config standard fournie |
+| XAMPP réel | Services actifs et contrôlés en HTTP ; redémarrage final à lancer avec `sudo` |
 | Publication publique / GitHub distant | Non réalisée (non autorisée / non configurée) |

@@ -25,7 +25,8 @@ Fonctionnalités principales :
 - panier persistant en base, contrôle du stock côté serveur ;
 - commande simulée avec transaction SQL et mise à jour du stock ;
 - comptes clients, profil, historique et détail des commandes ;
-- espace administrateur (tableau de bord, produits, catégories, commandes, utilisateurs) ;
+- espace administrateur (tableau de bord, produits, catégories, commandes, utilisateurs, zones de livraison) ;
+- livraison nationale en RDC (26 provinces, frais à confirmer, 10 statuts de suivi, historique, numéro de suivi et page publique `suivi.php`) ;
 - sécurité : PDO préparé, hachage bcrypt, CSRF, sessions sécurisées, rôles, validation des uploads.
 
 ---
@@ -86,7 +87,7 @@ Deux méthodes possibles.
 3. Sélectionner `database/benito_sport_db.sql`
 4. Cliquer sur **Exécuter**
 
-Le script crée automatiquement la base `benito_sport_db`, les 6 tables, les contraintes, les index et les données de démonstration.
+Le script crée automatiquement la base `benito_sport_db`, les 9 tables, les contraintes, les index, les 26 zones provinciales et les données de démonstration.
 
 **B. En ligne de commande**
 
@@ -95,6 +96,8 @@ Le script crée automatiquement la base `benito_sport_db`, les 6 tables, les con
 ```
 
 > ⚠️ Le script SQL commence par `DROP TABLE IF EXISTS`. Il réinitialise donc les tables du projet. Ne l'importez jamais sur une base contenant des données réelles.
+>
+> Pour faire évoluer une base existante sans la réinitialiser, appliquer `database/migrations/2026_12_17_livraison_rdc.sql` (script idempotent).
 
 ### 3.4 Configuration PDO
 
@@ -141,6 +144,7 @@ benito_sport/
 ├── panier.php                 # Panier (ajout/modif/suppression)
 ├── commande.php               # Tunnel de commande (transaction)
 ├── confirmation.php           # Confirmation de commande
+├── suivi.php                  # Suivi public par numéro + e-mail
 ├── utilisateurs/
 │   ├── inscription.php
 │   ├── connexion.php
@@ -157,6 +161,7 @@ benito_sport/
 │   ├── categories.php
 │   ├── commandes.php
 │   ├── commande-detail.php
+│   ├── livraison-zones.php
 │   ├── utilisateurs.php
 │   └── includes/
 ├── config/
@@ -168,11 +173,15 @@ benito_sport/
 │   ├── footer.php
 │   ├── fonctions.php
 │   ├── securite.php
+│   ├── livraison.php
 │   └── carte_produit.php
 ├── assets/                    # CSS, JS, Bootstrap, images
+│   └── images/produits/photos/ # 26 photos WebP locales + CREDITS.md
 ├── uploads/produits/          # Images téléversées (non versionnées)
 ├── database/
-│   └── benito_sport_db.sql    # Script importable
+│   ├── benito_sport_db.sql    # Script importable
+│   └── migrations/
+│       └── 2026_12_17_livraison_rdc.sql
 ├── docs/
 │   ├── rapport-academique.md
 │   ├── schema-base-de-donnees.md
@@ -213,13 +222,13 @@ cd /opt/lampp/htdocs/benito_sport
 /opt/lampp/bin/php tests/test_http.php
 ```
 
-Ou, si la base est accessible via un socket :
+Ou, si la base est accessible via un socket ou porte un autre nom :
 
 ```bash
-DB_SOCKET=/opt/lampp/var/mysql/mysql.sock /opt/lampp/bin/php tests/test_http.php
+DB_SOCKET=/opt/lampp/var/mysql/mysql.sock DB_NAME=benito_sport_db /opt/lampp/bin/php tests/test_http.php
 ```
 
-Les tests couvrent : pages publiques, inscription/connexion, panier, refus de survente, commande avec décrément de stock, contrôle de propriété, CSRF, upload invalide, CRUD admin, changement de statut, déconnexion.
+Les tests couvrent : pages publiques, inscription/connexion, panier, refus de survente, commande RDC avec décrément de stock et frais à confirmer, suivi public, contrôle de propriété, CSRF, upload invalide, CRUD admin, gestion des zones, 10 statuts et historique, confirmation manuelle des frais, déconnexion.
 
 > Les tests d'intégration créent un compte et une commande de test dans la base. Importez à nouveau le fichier SQL pour revenir à un état de démonstration propre.
 
@@ -253,7 +262,7 @@ Les résultats sont enregistrés dans `tests/resultats/` (JSON).
 | « Service momentanément indisponible » | MySQL non démarré | `sudo /opt/lampp/lampp start` |
 | Erreur de connexion PDO | mauvais identifiants / socket | vérifier `config/database.php` ou variables d'environnement |
 | Page blanche | erreur PHP masquée | passer `APP_DEBUG=1` dans l'environnement, consulter `storage_errors.log` |
-| Images absentes | dossier `uploads/produits` non accessible | vérifier les permissions (775) |
+| Images absentes | dossier `uploads/produits` ou `assets/images/produits/photos` non accessible | vérifier les permissions (775) |
 | Erreur 403 sur une page admin | compte sans rôle admin | se connecter avec `admin@benito-sport.cd` |
 | Jeton CSRF invalide | session expirée | recharger la page et recommencer |
 | CSS/JS non chargés | BASE_URL incorrect | vérifier le chemin dans `config/config.php` |
@@ -264,7 +273,8 @@ Les résultats sont enregistrés dans `tests/resultats/` (JSON).
 ## 9. Notes pour l'évaluation
 
 - Le paiement est **simulé** (paiement à la livraison), conformément au cahier des charges académique.
-- Les images produits sont des **illustrations SVG locales** générées pour le projet ; elles peuvent être remplacées par de vraies photos via l'espace admin (téléversement).
+- Les 26 produits utilisent des **photographies locales optimisées en WebP** (`assets/images/produits/photos/`) ; les SVG servent d'illustrations de catégories et de repli (`placeholder.svg`). Crédits et licences : `assets/images/produits/photos/CREDITS.md`.
 - Aucun secret réel n'est présent dans le code ou le fichier SQL.
 - Le rapport académique détaillé se trouve dans `docs/rapport-academique.md`.
 - La checklist de conformité se trouve dans `CHECKLIST.md`.
+# BENITO_SPORT

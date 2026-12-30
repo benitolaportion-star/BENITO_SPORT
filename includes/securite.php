@@ -1,14 +1,6 @@
 <?php
-/**
- * BENITO SPORT - Couche sécurité
- * ---------------------------------------------------------------
- * CSRF, contrôle d'accès (authentification / rôle admin),
- * validation serveur et téléversement d'images sécurisé.
- */
-
 declare(strict_types=1);
 
-// --- CSRF ----------------------------------------------------------
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf_token'])) {
@@ -39,12 +31,38 @@ function csrf_verifier(): void
     }
 }
 
-// --- Contrôle d'accès ---------------------------------------------
+function destination_retour(?string $candidate): string
+{
+    $autorisees = [
+        'commande.php', 'panier.php',
+        'utilisateurs/profil.php', 'utilisateurs/historique.php',
+        'admin/dashboard.php', 'admin/produits.php', 'admin/commandes.php',
+        'admin/categories.php', 'admin/utilisateurs.php', 'admin/livraison-zones.php',
+    ];
+    $candidate = trim((string) $candidate);
+    if ($candidate === '') {
+        return 'index.php';
+    }
+    $parts = parse_url($candidate);
+    if ($parts === false || isset($parts['scheme']) || isset($parts['host']) || isset($parts['user'])) {
+        return 'index.php';
+    }
+    $chemin = ltrim((string) ($parts['path'] ?? ''), '/');
+    $prefixe = trim(BASE_URL, '/');
+    if ($prefixe !== '' && str_starts_with($chemin, $prefixe . '/')) {
+        $chemin = substr($chemin, strlen($prefixe) + 1);
+    }
+    if ($chemin === 'commande') {
+        return 'commande.php';
+    }
+    return in_array($chemin, $autorisees, true) ? $chemin : 'index.php';
+}
+
 function require_login(): void
 {
     if (!is_logged_in() || current_user() === null) {
-        flash('warning', 'Veuillez vous connecter pour accéder à cette page.');
-        $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? url('index.php');
+        flash('warning', 'Connectez-vous pour accéder à votre espace et finaliser vos achats.');
+        $_SESSION['redirect_after_login'] = destination_retour($_SERVER['REQUEST_URI'] ?? '');
         redirect('utilisateurs/connexion.php');
     }
 }
@@ -53,12 +71,10 @@ function require_admin(): void
 {
     if (!is_logged_in() || !is_admin()) {
         http_response_code(403);
-        flash('danger', 'Accès réservé aux administrateurs.');
+        flash('danger', 'Cette section est réservée à l’équipe d’administration.');
         redirect('utilisateurs/connexion.php');
     }
 }
-
-// --- Validation ----------------------------------------------------
 function valider_email(string $email): bool
 {
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
@@ -88,9 +104,7 @@ function prix_valide(mixed $valeur): bool
     return is_numeric($valeur) && (float) $valeur >= 0 && (float) $valeur <= 99999999;
 }
 
-// --- Téléversement d'images produit -------------------------------
-/**
- * Valide et enregistre une image téléversée.
+/** Valide et enregistre une image téléversée.
  * Retourne le chemin relatif (uploads/produits/xxx.ext) ou null si
  * aucun fichier n'a été fourni.
  *

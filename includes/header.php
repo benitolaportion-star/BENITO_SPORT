@@ -1,17 +1,11 @@
 <?php
-/**
- * En-tête public : <head>, barre supérieure, navigation et messages.
- * Variables attendues (optionnelles) :
- *   $page_title  : titre de l'onglet
- *   $page_desc   : description meta
- *   $body_class  : classe additionnelle du <body>
- */
+declare(strict_types=1);
 if (!defined('APP_NAME')) {
     require_once __DIR__ . '/init.php';
 }
 
-$page_title = $page_title ?? 'Boutique d\'articles sportifs';
-$page_desc  = $page_desc ?? 'BENITO SPORT : chaussures, maillots, ballons, fitness et équipements de basketball à Kinshasa.';
+$page_title = $page_title ?? 'Boutique en ligne';
+$page_desc  = $page_desc ?? 'BENITO SPORT : équipement sportif en ligne pour la RDC. Panier libre, commande après connexion, livraison par zone et suivi.';
 $body_class = $body_class ?? '';
 $utilisateur = current_user();
 $nb_panier   = cart_count();
@@ -34,12 +28,12 @@ $script_courant = basename($_SERVER['SCRIPT_NAME'] ?? '');
 <div class="topbar py-2 d-none d-md-block">
   <div class="container d-flex justify-content-between align-items-center">
     <div class="d-flex gap-4">
-      <span><i class="bi bi-truck me-1"></i> Livraison à Kinshasa et Lubumbashi</span>
-      <span><i class="bi bi-shield-check me-1"></i> Paiement à la livraison (simulation)</span>
+      <span><i class="bi bi-truck me-1"></i> Livraison à configurer sur les 26 provinces de la RDC</span>
+      <span><i class="bi bi-shield-check me-1"></i> Panier sans compte · Paiement simulé · Suivi en ligne</span>
     </div>
     <div class="d-flex gap-4">
-      <a href="tel:+243810000001"><i class="bi bi-telephone me-1"></i> +243 810 000 001</a>
-      <a href="mailto:contact@benito-sport.cd"><i class="bi bi-envelope me-1"></i> contact@benito-sport.cd</a>
+      <a href="<?= url('suivi.php') ?>"><i class="bi bi-geo-alt me-1"></i> Suivre une commande</a>
+      <span><i class="bi bi-mortarboard me-1"></i> Projet académique</span>
     </div>
   </div>
 </div>
@@ -77,6 +71,7 @@ $script_courant = basename($_SERVER['SCRIPT_NAME'] ?? '');
           </ul>
         </li>
         <li class="nav-item"><a class="nav-link" href="<?= url('produits.php?tri=promo') ?>">Promotions</a></li>
+        <li class="nav-item"><a class="nav-link <?= $script_courant === 'suivi.php' ? 'active' : '' ?>" href="<?= url('suivi.php') ?>">Suivre ma commande</a></li>
       </ul>
 
       <form class="nav-search d-flex my-2 my-lg-0 me-lg-3" action="<?= url('produits.php') ?>" method="get" role="search">

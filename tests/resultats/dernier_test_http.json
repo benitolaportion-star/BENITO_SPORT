@@ -1,6 +1,6 @@
 {
-    "date": "2026-12-13T15:31:00+01:00",
-    "pass": 57,
+    "date": "2026-12-30T08:38:01+01:00",
+    "pass": 100,
     "fail": 0,
     "results": [
         {
@@ -97,7 +97,67 @@
         },
         {
             "ok": true,
+            "nom": "Panier consultable sans compte"
+        },
+        {
+            "ok": true,
+            "nom": "Ajout au panier sans compte"
+        },
+        {
+            "ok": true,
+            "nom": "Article visible dans le panier visiteur"
+        },
+        {
+            "ok": true,
+            "nom": "Identifiant de ligne panier présent"
+        },
+        {
+            "ok": true,
+            "nom": "Modification de quantité sans compte"
+        },
+        {
+            "ok": true,
+            "nom": "Quantité mise à jour pour le visiteur"
+        },
+        {
+            "ok": true,
+            "nom": "Accès direct à commande.php sans compte affiche l’écran dédié"
+        },
+        {
+            "ok": true,
+            "nom": "Écran propose connexion et inscription"
+        },
+        {
+            "ok": true,
+            "nom": "Panier conservé sur l’écran connexion requise"
+        },
+        {
+            "ok": true,
+            "nom": "POST direct à commande.php sans compte refusé (403)"
+        },
+        {
+            "ok": true,
+            "nom": "Aucune commande créée sans connexion"
+        },
+        {
+            "ok": true,
+            "nom": "Accès direct à confirmation.php sans compte redirigé vers connexion"
+        },
+        {
+            "ok": true,
+            "nom": "Connexion ramène vers la validation de commande"
+        },
+        {
+            "ok": true,
+            "nom": "Panier intégralement conservé après connexion"
+        },
+        {
+            "ok": true,
             "nom": "Page commande accessible avec panier"
+        },
+        {
+            "ok": true,
+            "nom": "Jeton anti-double-commande présent"
         },
         {
             "ok": true,
@@ -109,6 +169,10 @@
         },
         {
             "ok": true,
+            "nom": "Double clic redirige vers la confirmation sans recréer de commande"
+        },
+        {
+            "ok": true,
             "nom": "Commande en base"
         },
         {
@@ -117,7 +181,43 @@
         },
         {
             "ok": true,
+            "nom": "Numéro de suivi généré"
+        },
+        {
+            "ok": true,
+            "nom": "Province RDC enregistrée"
+        },
+        {
+            "ok": true,
+            "nom": "Adresse précise + repère enregistrés"
+        },
+        {
+            "ok": true,
+            "nom": "Frais à confirmer (aucun tarif inventé)"
+        },
+        {
+            "ok": true,
             "nom": "Transaction : total cohérent"
+        },
+        {
+            "ok": true,
+            "nom": "Paiement simulé tracé"
+        },
+        {
+            "ok": true,
+            "nom": "Historique initial de suivi créé"
+        },
+        {
+            "ok": true,
+            "nom": "Suivi public accessible avec numéro + e-mail"
+        },
+        {
+            "ok": true,
+            "nom": "Suivi public ne divulgue pas l'adresse"
+        },
+        {
+            "ok": true,
+            "nom": "Suivi public refuse un e-mail incorrect"
         },
         {
             "ok": true,
@@ -217,11 +317,83 @@
         },
         {
             "ok": true,
+            "nom": "Admin zones de livraison accessible"
+        },
+        {
+            "ok": true,
+            "nom": "Création d'une zone tarifée (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Zone enregistrée en base"
+        },
+        {
+            "ok": true,
+            "nom": "Désactivation d'une zone (sans suppression)"
+        },
+        {
+            "ok": true,
+            "nom": "Zone inactive en base"
+        },
+        {
+            "ok": true,
+            "nom": "Admin propose les 10 statuts de suivi"
+        },
+        {
+            "ok": true,
             "nom": "Mise à jour du statut de commande"
         },
         {
             "ok": true,
-            "nom": "Statut commande = confirmee"
+            "nom": "Statut commande = en_cours_livraison"
+        },
+        {
+            "ok": true,
+            "nom": "Changement de statut tracé dans l'historique"
+        },
+        {
+            "ok": true,
+            "nom": "Confirmation manuelle des frais (redirection)"
+        },
+        {
+            "ok": true,
+            "nom": "Frais confirmés et total recalculé"
+        },
+        {
+            "ok": true,
+            "nom": "26 produits récupérés pour contrôle des photos"
+        },
+        {
+            "ok": true,
+            "nom": "26 produits associés à leur WebP local"
+        },
+        {
+            "ok": true,
+            "nom": "26 WebP servis en HTTP 200 image\/webp"
+        },
+        {
+            "ok": true,
+            "nom": "Accueil affiche des WebP et aucun SVG produit"
+        },
+        {
+            "ok": true,
+            "nom": "Catalogue affiche des WebP et aucun SVG produit"
+        },
+        {
+            "ok": true,
+            "nom": "Fiche produit affiche son WebP"
+        },
+        {
+            "ok": true,
+            "nom": "Panier affiche le WebP du produit"
+        },
+        {
+            "ok": true,
+            "nom": "Admin affiche des WebP et aucun SVG produit"
+        },
+        {
+            "ok": true,
+            "nom": "Formulaire admin affiche le WebP actuel"
         },
         {
             "ok": true,

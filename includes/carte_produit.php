@@ -1,10 +1,5 @@
 <?php
-/**
- * Carte produit réutilisable.
- * Variables attendues :
- *   $produit   : ligne produit (avec categorie_nom / categorie_slug)
- *   $col_class : classes de colonne Bootstrap (optionnel)
- */
+declare(strict_types=1);
 if (!defined('APP_NAME')) {
     require_once __DIR__ . '/init.php';
 }

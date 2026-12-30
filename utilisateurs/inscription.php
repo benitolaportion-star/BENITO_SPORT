@@ -1,10 +1,10 @@
 <?php
-/**
- * BENITO SPORT - Inscription client
- */
-
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/init.php';
+
+if (isset($_GET['retour'])) {
+    $_SESSION['redirect_after_login'] = destination_retour((string) $_GET['retour']);
+}
 
 $page_title = 'Créer un compte';
 $erreurs = [];

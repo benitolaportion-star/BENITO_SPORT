@@ -4,7 +4,6 @@ require_once __DIR__ . '/includes/init.php';
 
 $page_title = 'Mon panier';
 
-// --- Traitement des actions ---------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verifier();
     $action = (string) ($_POST['action'] ?? '');
@@ -20,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $couleur   = mb_substr(trim((string) ($_POST['couleur'] ?? '')), 0, 50);
 
             if ($produitId <= 0 || $quantite <= 0) {
-                flash('danger', 'Quantité ou produit invalide.');
+                flash('danger', 'Impossible d’ajouter cet article : la quantité demandée n’est pas valide.');
                 redirect('panier.php');
             }
 
@@ -29,16 +28,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $prod = $stmt->fetch();
 
             if (!$prod || $prod['statut'] !== 'actif') {
-                flash('danger', 'Ce produit n\'est pas disponible.');
+                flash('danger', 'Cet article n’est plus proposé dans le catalogue.');
                 redirect('panier.php');
             }
             $stockDispo = (int) $prod['stock'];
             if ($stockDispo <= 0) {
-                flash('danger', 'Ce produit est en rupture de stock.');
+                flash('danger', '« ' . $prod['nom'] . ' » est momentanément en rupture de stock.');
                 redirect('panier.php');
             }
             if ($quantite > $stockDispo) {
-                flash('warning', 'La quantité demandée dépasse le stock disponible (' . $stockDispo . ').');
+                flash('warning', 'Il ne reste que ' . $stockDispo . ' unité(s) disponible(s) pour « ' . $prod['nom'] . ' ».');
                 redirect('panier.php');
             }
 
@@ -52,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $nouvelleQte = $stockDispo;
                     flash('warning', 'Quantité ajustée au stock disponible pour « ' . $prod['nom'] . ' ».');
                 } else {
-                    flash('success', 'Quantité mise à jour dans le panier.');
+                    flash('success', 'La quantité de « ' . $prod['nom'] . ' » a été ajustée.');
                 }
                 $stmt = db()->prepare('UPDATE panier SET quantite = ?, utilisateur_id = ? WHERE id = ? AND cart_token = ?');
                 $stmt->execute([$nouvelleQte, $uid, (int) $ligne['id'], $token]);
@@ -69,11 +68,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $quantite = isset($_POST['quantite']) ? (int) $_POST['quantite'] : 0;
 
             if ($ligneId <= 0) {
-                flash('danger', 'Ligne de panier invalide.');
+                flash('danger', 'Article introuvable dans votre panier.');
                 redirect('panier.php');
             }
             if ($quantite <= 0) {
-                flash('danger', 'La quantité doit être supérieure à zéro. Utilisez « supprimer » pour retirer un article.');
+                flash('warning', 'Pour retirer un article, utilisez le bouton de suppression.');
                 redirect('panier.php');
             }
 
@@ -90,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $stmt = db()->prepare('UPDATE panier SET quantite = ? WHERE id = ? AND cart_token = ?');
             $stmt->execute([$quantite, $ligneId, $token]);
-            flash('success', 'Panier mis à jour.');
+            flash('success', 'Votre panier a été mis à jour.');
             redirect('panier.php');
         }
 
@@ -117,7 +116,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('panier.php');
 }
 
-// --- Affichage du panier ------------------------------------------
 $lignes = [];
 $sousTotal = 0.0;
 $alerte = false;
@@ -148,8 +146,6 @@ try {
     error_log('panier affichage : ' . $e->getMessage());
 }
 
-$total = $sousTotal + ($sousTotal > 0 ? FRAIS_LIVRAISON : 0);
-
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -166,12 +162,12 @@ require_once __DIR__ . '/includes/header.php';
       <div class="empty-state card-soft">
         <i class="bi bi-bag d-block mb-3"></i>
         <h4 class="fw-bold">Votre panier est vide</h4>
-        <p>Parcourez notre catalogue et ajoutez vos articles préférés.</p>
-        <a href="<?= url('produits.php') ?>" class="btn btn-benito">Découvrir les produits</a>
+        <p>Parcourez le catalogue BENITO SPORT et ajoutez l'équipement qui vous convient. Votre sélection reste enregistrée pendant votre visite.</p>
+        <a href="<?= url('produits.php') ?>" class="btn btn-benito">Voir le catalogue</a>
       </div>
     <?php else: ?>
       <?php if ($alerte): ?>
-        <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>Certains articles ne sont plus disponibles en quantité suffisante. Ajustez votre panier avant de commander.</div>
+        <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>La disponibilité de certains articles a changé. Ajustez les quantités avant de passer commande.</div>
       <?php endif; ?>
       <div class="row g-4">
         <div class="col-lg-8">
@@ -244,15 +240,19 @@ require_once __DIR__ . '/includes/header.php';
           <div class="card-soft p-4 sticky-summary">
             <h5 class="fw-bold mb-3">Récapitulatif</h5>
             <div class="summary-row"><span>Sous-total</span><span><?= e(format_prix($sousTotal)) ?></span></div>
-            <div class="summary-row"><span>Frais de livraison</span><span><?= e(format_prix(FRAIS_LIVRAISON)) ?></span></div>
+            <div class="summary-row"><span>Frais de livraison</span><span class="text-muted small">Selon la destination</span></div>
+            <div class="small text-muted">Indiqués avant validation selon votre province, ville et zone tarifaire. Si aucune zone n'est définie, les frais restent <strong>à confirmer</strong>.</div>
             <hr>
-            <div class="summary-row align-items-center"><span class="fw-bold">Total</span><span class="summary-total"><?= e(format_prix($total)) ?></span></div>
+            <div class="summary-row align-items-center"><span class="fw-bold">Total articles</span><span class="summary-total"><?= e(format_prix($sousTotal)) ?></span></div>
             <?php if ($alerte): ?>
-              <div class="alert alert-warning small mt-3 mb-0">Corrigez votre panier pour continuer.</div>
+              <div class="alert alert-warning small mt-3 mb-0">Mettez votre panier à jour pour continuer.</div>
             <?php else: ?>
-              <a href="<?= url('commande.php') ?>" class="btn btn-benito btn-lg w-100 mt-3"><i class="bi bi-credit-card me-2"></i>Passer la commande</a>
+              <a href="<?= url('commande.php') ?>" class="btn btn-benito btn-lg w-100 mt-3"><i class="bi bi-bag-check me-2"></i>Commander</a>
+              <?php if (!is_logged_in()): ?>
+                <p class="small text-muted text-center mt-2 mb-0">La connexion ou la création d'un compte sera demandée à l'étape suivante, sans perdre votre panier.</p>
+              <?php endif; ?>
             <?php endif; ?>
-            <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Commande simulée : aucun paiement bancaire réel. Paiement à la livraison.</p>
+            <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Projet académique : paiement simulé, aucun débit bancaire réel.</p>
           </div>
         </div>
       </div>

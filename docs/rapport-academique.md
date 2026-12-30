@@ -16,9 +16,9 @@ Date : _[Date de remise]_
 
 Ce projet consiste à concevoir et développer une boutique en ligne complète, **BENITO SPORT**, spécialisée dans les articles sportifs. La solution repose exclusivement sur des technologies natives : **PHP 8.2**, **MySQL/MariaDB**, **PDO**, **HTML5**, **CSS3**, **Bootstrap 5** et **JavaScript**. Aucun framework back-end (Laravel, Symfony, WordPress) ni environnement Node.js n'a été utilisé, conformément au cahier des charges.
 
-Le site couvre l'ensemble du parcours d'achat : navigation dans un catalogue, recherche et filtrage, fiche produit, panier persistant, commande simulée avec contrôle du stock, création de compte, historique et détail des commandes. Un espace administrateur permet de gérer les produits, les catégories, les commandes et les utilisateurs.
+Le site couvre l'ensemble du parcours d'achat : navigation dans un catalogue, recherche et filtrage, fiche produit, panier persistant, commande simulée avec contrôle du stock, création de compte, historique et détail des commandes. La livraison est nationale (26 provinces de la RDC) avec frais à confirmer, numéro de suivi et historique des statuts. Un espace administrateur permet de gérer les produits, les catégories, les commandes, les zones de livraison et les utilisateurs.
 
-La sécurité a été traitée comme une exigence de premier plan : requêtes préparées, validation serveur, échappement HTML, hachage bcrypt, jetons CSRF, sessions durcies, contrôle des rôles, protection des téléversements et des dossiers sensibles. Deux suites de tests automatisés ont été écrites et exécutées : **34 tests unitaires** et **57 tests d'intégration HTTP**, tous réussis dans un environnement de validation isolé (PHP 8.2.12 et MariaDB 10.4). Le présent rapport documente l'analyse, la conception, la réalisation, la sécurité, les tests, les difficultés rencontrées et les perspectives du projet.
+La sécurité a été traitée comme une exigence de premier plan : requêtes préparées, validation serveur, échappement HTML, hachage bcrypt, jetons CSRF, sessions durcies, contrôle des rôles, protection des téléversements et des dossiers sensibles. Deux suites de tests automatisés ont été écrites et exécutées : **45 tests unitaires** et **84 tests d'intégration HTTP**, tous réussis dans un environnement de validation isolé (PHP 8.2.12 et MariaDB 10.4). Le présent rapport documente l'analyse, la conception, la réalisation, la sécurité, les tests, les difficultés rencontrées et les perspectives du projet.
 
 **Mots-clés** : E-Commerce, PHP natif, PDO, MySQL, Bootstrap 5, sécurité web, CSRF, transactions SQL, tests automatisés.
 
@@ -55,6 +55,7 @@ Comment concevoir une boutique en ligne fonctionnelle, sécurisée et maintenabl
 - Mettre en place un panier persistant et un tunnel de commande fiable.
 - Gérer les comptes clients et un espace d'administration.
 - Assurer la sécurité des données et des transactions.
+- Prendre en charge la livraison dans les 26 provinces de la RDC sans inventer de tarif ni de transporteur.
 - Documenter, tester et livrer un projet reproductible.
 
 ### 1.4 Périmètre
@@ -172,14 +173,17 @@ benito_sport/
 
 ### 3.3 Modèle de données
 
-Le schéma comporte six tables :
+Le schéma comporte neuf tables :
 
 - `utilisateurs` : comptes, rôles, statut.
 - `categories` : rayons du catalogue.
-- `produits` : articles, prix, promotion, stock, statut, vedette.
+- `produits` : articles, prix, promotion, stock, statut, vedette, photo locale.
+- `zones_livraison` : 26 provinces RDC, tarif optionnel, délais, confirmation requise.
 - `panier` : lignes persistantes liées à un jeton de session.
-- `commandes` : en-tête de commande, coordonnées figées, montants, statut.
+- `commandes` : en-tête de commande, coordonnées figées, champs RDC, montants, 10 statuts, numéro de suivi, frais à confirmer.
 - `details_commande` : lignes de commande avec instantané du nom et du prix.
+- `commande_statuts_historique` : historique horodaté des changements de statut et de frais.
+- `paiements` : trace d'un paiement simulé par commande (aucun débit réel).
 
 ![Capture d'écran — Modèle relationnel ou diagramme ER](docs/captures/erd.png)
 
@@ -188,8 +192,8 @@ _Emplacement prévu : `docs/captures/erd.png` (diagramme généré depuis Mermai
 Les relations principales :
 
 - une catégorie contient plusieurs produits ;
-- un utilisateur possède plusieurs lignes de panier et plusieurs commandes ;
-- une commande contient plusieurs lignes de détail ;
+- un utilisateur possède plusieurs lignes de panier, plusieurs commandes et des événements d'historique ;
+- une commande contient plusieurs lignes de détail, référence une zone de livraison, un historique et une trace de paiement ;
 - chaque ligne de détail référence un produit (avec `ON DELETE SET NULL` pour préserver l'historique).
 
 Le détail complet figure dans `docs/schema-base-de-donnees.md`.
@@ -200,10 +204,10 @@ Le détail complet figure dans `docs/schema-base-de-donnees.md`.
 2. Il filtre ou recherche, puis ouvre une fiche produit.
 3. Il ajoute l'article au panier (avec taille/couleur si applicable).
 4. Il consulte le panier, ajuste les quantités.
-5. Il renseigne ses coordonnées et valide la commande.
-6. Le système vérifie le stock, crée la commande, décrémente le stock et vide le panier.
-7. Une page de confirmation affiche le numéro de commande.
-8. S'il possède un compte, il retrouve la commande dans son historique.
+5. Il renseigne ses coordonnées et la destination RDC (province, ville/territoire, commune/quartier, repère, destinataire) puis valide la commande.
+6. Le système vérifie le stock, détermine les frais selon la zone configurée (ou `a_confirmer` si aucun tarif n'existe), crée la commande avec son numéro de suivi, la trace de paiement simulé et le premier événement d'historique, décrémente le stock puis vide le panier.
+7. Une page de confirmation affiche le numéro de commande et le lien de suivi public (`suivi.php`, protégé par le numéro de suivi et l'e-mail).
+8. S'il possède un compte, il retrouve la commande, son statut et son historique dans son espace client.
 
 ### 3.5 Parcours administrateur
 
@@ -211,8 +215,9 @@ Le détail complet figure dans `docs/schema-base-de-donnees.md`.
 2. Tableau de bord : indicateurs clés.
 3. Gestion des produits : ajout, modification, suppression, image.
 4. Gestion des catégories.
-5. Suivi des commandes et mise à jour du statut.
-6. Gestion des utilisateurs (rôle, activation).
+5. Suivi des commandes : recherche par numéro de suivi, 10 statuts, historique horodaté, confirmation manuelle des frais avec recalcul du total.
+6. Gestion des zones de livraison (création, modification et désactivation des zones, sans suppression).
+7. Gestion des utilisateurs (rôle, activation).
 
 ---
 
@@ -322,6 +327,14 @@ Le thème utilise une identité noir et vert, des cartes produits, des badges de
 
 ![Capture d'écran — Affichage mobile](docs/captures/mobile.png)
 
+### 4.9 Livraison nationale, suivi et visuels produits
+
+`includes/livraison.php` centralise les 26 provinces, les 10 statuts, les libellés/badges, la recherche de zone (`trouver_zone_livraison()`), le calcul des frais (`calculer_frais_livraison()`) et la transition transactionnelle de statut (`changer_statut_commande()`). Lorsqu'aucune zone tarifée ne correspond à la destination, `frais_livraison_statut` vaut `a_confirmer` et `frais_livraison = 0.00` : aucun tarif ni transporteur n'est inventé. L'administrateur confirme ensuite les frais depuis `admin/commande-detail.php`, ce qui recalcule le total et écrit un événement dans `commande_statuts_historique`.
+
+La page publique `suivi.php` exige le couple `numero_suivi` + `e-mail` et n'affiche ni adresse ni téléphone : seule la progression du colis et la province sont exposées.
+
+Les 26 produits disposent de photographies locales optimisées en WebP (800 × 800) dans `assets/images/produits/photos/`, issues d'Unsplash et de Wikimedia Commons. Le fichier `CREDITS.md` du même dossier documente chaque auteur, la licence et l'URL d'origine ; les illustrations SVG restent utilisées pour les catégories et le `placeholder.svg`.
+
 ---
 
 ## 5. Sécurité
@@ -396,11 +409,12 @@ Les tests ont été exécutés dans un environnement isolé : **PHP 8.2.12** (bi
 ### 6.2 Jeu de données
 
 - 6 catégories.
-- 26 produits (25 actifs, 1 inactif).
+- 26 produits (25 actifs, 1 inactif), chacun avec une photo WebP locale.
+- 26 zones provinciales RDC sans tarif inventé.
 - 3 comptes : 1 administrateur, 2 clients.
-- 1 commande de démonstration.
+- 1 commande de démonstration (4 lignes, `BS-TRK-000001`, 4 événements d'historique, 1 paiement simulé).
 
-### 6.3 Tests unitaires (34 réussis)
+### 6.3 Tests unitaires (45 réussis)
 
 `tests/test_unites.php` vérifie :
 
@@ -410,29 +424,35 @@ Les tests ont été exécutés dans un environnement isolé : **PHP 8.2.12** (bi
 - la validation des e-mails, entiers, prix et textes ;
 - la vérification des mots de passe de démonstration ;
 - le jeton CSRF (génération, acceptation, rejet d'un jeton falsifié) ;
-- la présence des six tables, le moteur InnoDB, les clés étrangères et les index ;
+- la présence des neuf tables, le moteur InnoDB, les clés étrangères et les index ;
+- les 26 provinces et les 10 statuts, l'absence de tarif inventé, le calcul `a_confirmer` ;
 - les volumes de démonstration ;
 - la résistance à une tentative d'injection SQL.
 
-Résultat : **34 réussis, 0 échoué**.
+Résultat : **45 réussis, 0 échoué**.
 
-### 6.4 Tests d'intégration HTTP (57 réussis)
+### 6.4 Tests d'intégration HTTP (84 réussis)
 
 `tests/test_http.php` simule un navigateur avec gestion des cookies et exécute des scénarios réels :
 
 - pages publiques (accueil, catalogue, fiche produit, 404) ;
 - inscription, connexion, profil, changement de mot de passe ;
 - panier (ajout, modification, suppression, refus hors stock) ;
-- commande valide (création, décrément du stock, redirection, confirmation) ;
+- commande RDC valide (destination provinciale, frais à confirmer, paiement simulé, numéro de suivi, décrément du stock, redirection, confirmation) ;
 - refus de survente et rollback ;
+- suivi public (couple numéro + e-mail valide, refus d'une demande invalide, aucune adresse divulguée) ;
 - contrôle de propriété des commandes ;
 - refus CSRF (POST sans jeton → 403) ;
 - refus d'un téléversement malveillant ;
 - CRUD admin (création, modification, suppression) ;
-- changement de statut d'une commande ;
+- zones de livraison (création tarifée, désactivation, aucune suppression) ;
+- 10 statuts, changement de statut tracé dans l'historique, confirmation manuelle des frais et recalcul du total ;
+- photographies WebP : 26 associations produit↔photo, 26 réponses HTTP 200 `image/webp`, absence de chemin `.svg` produit sur l'accueil, le catalogue, la fiche, le panier et l'administration ;
 - déconnexion et accès refusé après déconnexion.
 
-Résultat : **57 réussis, 0 échoué**.
+Résultat : **84 réussis, 0 échoué**.
+
+La correction des photographies sur la base réelle XAMPP a été effectuée par migration idempotente et non destructive (`2026_12_17_livraison_rdc.sql` complété, puis `2026_12_28_photos_webp.sql`) : seuls les chemins `.svg` ou vides ont été remplacés, sans toucher aux 3 comptes, 6 catégories, 26 produits, 1 commande ni 2 lignes de détail. `image_produit()` convertit désormais un éventuel chemin legacy en WebP avec repli sur `placeholder.svg`, et `.htaccess` déclare `AddType image/webp .webp` pour éviter une réponse sans type MIME sous `nosniff`.
 
 ![Capture d'écran — Résultats des tests en console](docs/captures/tests.png)
 
@@ -480,6 +500,10 @@ Deux clients pouvaient commander simultanément le même stock. Solution : trans
 
 Certaines assertions cherchaient une apostrophe brute alors que le message affiché est échappé en `&#039;`. Solution : adapter les assertions pour tester le fragment stable du message, ce qui rend les tests robustes au rendu HTML.
 
+### 7.8 Arrêt du démon MariaDB isolé pendant un ré-import
+
+Lors d'un ré-import complet du fichier SQL sur l'instance MariaDB temporaire, le démon (`mariadbd`) s'est arrêté en cours d'exécution : le socket `/tmp/opencode/bsrun/mysql.sock` a alors répondu « Can't connect ... (111) » et la base isolée `benito_sport_db` est restée partielle (table `panier` sans moteur InnoDB). La migration de livraison avait déjà été appliquée avec succès auparavant : il ne s'agissait pas d'une erreur de migration. Solution : redémarrer le démon isolé, **ne pas relancer d'import destructif**, puis créer une base séparée `benito_sport_stage` sans instructions `DROP` pour exécuter les 45 tests unitaires et les 84 tests HTTP. Le script `database/benito_sport_db.sql` fourni reste complet et importable sur une installation propre.
+
 ---
 
 ## 8. Perspectives d'amélioration
@@ -501,7 +525,7 @@ Certaines assertions cherchaient une apostrophe brute alors que le message affic
 
 Le projet BENITO SPORT atteint les objectifs fixés : il propose un parcours d'achat complet, un espace client et un back-office fonctionnel, le tout en PHP natif avec MySQL et PDO. La sécurité n'a pas été traitée comme un supplément : requêtes préparées, échappement, CSRF, hachage, rôles, transactions et validation des uploads sont intégrés et testés.
 
-Les difficultés rencontrées — environnement sans droits administrateur, chemins d'inclusion, signature de `setcookie`, risque de survente — ont été résolues et documentées. Les 34 tests unitaires et 57 tests d'intégration HTTP donnent une base de confiance pour la démonstration. Le projet est livré avec une base importable, des comptes de démonstration, une documentation complète et une checklist de conformité.
+Les difficultés rencontrées — environnement sans droits administrateur, chemins d'inclusion, signature de `setcookie`, risque de survente, arrêt d'un démon MariaDB isolé — ont été résolues et documentées. Les 45 tests unitaires et 84 tests d'intégration HTTP donnent une base de confiance pour la démonstration. Le projet est livré avec une base importable, des comptes de démonstration, une documentation complète et une checklist de conformité.
 
 Ce travail a consolidé des compétences pratiques en développement web, en modélisation de données et en sécurité applicative, et ouvre la voie à des améliorations réalistes (paiement, notifications, API, déploiement).
 
@@ -526,15 +550,17 @@ sudo /opt/lampp/lampp start
 # Importer la base
 /opt/lampp/bin/mysql -uroot < database/benito_sport_db.sql
 
+# Ou, sur une base existante (sans réinitialisation) :
+/opt/lampp/bin/mysql -uroot benito_sport_db < database/migrations/2026_12_17_livraison_rdc.sql
+
 # Linter PHP
 find . -name '*.php' -type f -exec /opt/lampp/bin/php -l {} \;
 
-# Tests unitaires
-/opt/lampp/bin/php tests/test_unites.php
-
-# Tests HTTP (serveur séparé)
+# Tests unitaires et HTTP (variables utiles pour une instance isolée)
+DB_SOCKET=/opt/lampp/var/mysql/mysql.sock DB_NAME=benito_sport_db /opt/lampp/bin/php tests/test_unites.php
 cd /opt/lampp/htdocs && /opt/lampp/bin/php -S 127.0.0.1:8099 -t /opt/lampp/htdocs
-cd /opt/lampp/htdocs/benito_sport && /opt/lampp/bin/php tests/test_http.php
+cd /opt/lampp/htdocs/benito_sport
+DB_SOCKET=/opt/lampp/var/mysql/mysql.sock DB_NAME=benito_sport_db /opt/lampp/bin/php tests/test_http.php
 ```
 
 ### 10.3 Glossaire
@@ -578,3 +604,6 @@ Les fichiers suivants sont attendus dans `docs/captures/` :
 16. `mobile.png` — affichage mobile.
 17. `tests.png` — résultats des tests.
 18. `erd.png` — modèle relationnel.
+19. `suivi.png` — page publique de suivi de commande.
+20. `admin-zones.png` — gestion des zones de livraison.
+21. `admin-commande-detail.png` — historique et confirmation des frais.

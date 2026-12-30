@@ -74,8 +74,6 @@ function slugify(string $texte): string
     $texte = preg_replace('/[^a-z0-9]+/', '-', $texte) ?? '';
     return trim($texte, '-');
 }
-
-// --- Messages flash ------------------------------------------------
 function flash(string $type, string $message): void
 {
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
@@ -87,8 +85,6 @@ function recuperer_flash(): array
     unset($_SESSION['flash']);
     return $messages;
 }
-
-// --- Utilisateur courant ------------------------------------------
 function is_logged_in(): bool
 {
     return !empty($_SESSION['user_id']);
@@ -125,8 +121,6 @@ function is_admin(): bool
     $u = current_user();
     return $u !== null && $u['role'] === 'admin';
 }
-
-// --- Panier --------------------------------------------------------
 function cart_token(): string
 {
     if (empty($_SESSION['cart_token'])) {
@@ -149,8 +143,6 @@ function cart_count(): int
         return 0;
     }
 }
-
-// --- Images --------------------------------------------------------
 /** Retourne une URL d'image produit sûre (placeholder si absente). */
 function image_produit(?string $chemin): string
 {
@@ -162,41 +154,20 @@ function image_produit(?string $chemin): string
     if (preg_match('#^https?://#i', $chemin)) {
         return $chemin; // images externes déjà contrôlées en amont
     }
-    if (!is_file(ROOT_PATH . '/' . $chemin)) {
+    if (preg_match('#^assets/images/produits/([a-z0-9-]+)\.svg$#', $chemin, $m)) {
+        $photo = 'assets/images/produits/photos/' . $m[1] . '.webp';
+        if (is_file(ROOT_PATH . '/' . $photo) && is_readable(ROOT_PATH . '/' . $photo)) {
+            return url($photo);
+        }
+    }
+    if (!is_file(ROOT_PATH . '/' . $chemin) || !is_readable(ROOT_PATH . '/' . $chemin)) {
         return url($defaut);
     }
     return url($chemin);
 }
-
-// --- Commandes -----------------------------------------------------
 function generer_numero_commande(): string
 {
     return 'BS-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
-}
-
-/** Badge Bootstrap associé à un statut de commande. */
-function badge_statut_commande(string $statut): string
-{
-    return match ($statut) {
-        'en_attente' => 'warning text-dark',
-        'confirmee'  => 'info text-dark',
-        'expediee'   => 'primary',
-        'livree'     => 'success',
-        'annulee'    => 'danger',
-        default      => 'secondary',
-    };
-}
-
-function libelle_statut_commande(string $statut): string
-{
-    return match ($statut) {
-        'en_attente' => 'En attente',
-        'confirmee'  => 'Confirmée',
-        'expediee'   => 'Expédiée',
-        'livree'     => 'Livrée',
-        'annulee'    => 'Annulée',
-        default      => ucfirst($statut),
-    };
 }
 
 /** Tronque un texte proprement. */

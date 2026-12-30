@@ -66,4 +66,39 @@
       }
     });
   }
+
+  var province = document.getElementById('province');
+  var ville = document.getElementById('ville');
+  var suggestions = document.getElementById('villes-suggestions');
+  if (province && ville && suggestions && ville.dataset.villes) {
+    var villesParProvince = {};
+    try { villesParProvince = JSON.parse(ville.dataset.villes); } catch (e) { villesParProvince = {}; }
+    var deBase = Array.prototype.slice.call(suggestions.options).map(function (o) { return o.value; });
+    var majSuggestions = function () {
+      var liste = villesParProvince[province.value] || deBase;
+      suggestions.innerHTML = '';
+      liste.forEach(function (nom) {
+        var option = document.createElement('option');
+        option.value = nom;
+        suggestions.appendChild(option);
+      });
+    };
+    province.addEventListener('change', majSuggestions);
+    majSuggestions();
+  }
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cibles = document.querySelectorAll('.section > .container, .hero .container');
+  if (!reduced && 'IntersectionObserver' in window) {
+    cibles.forEach(function (el) { el.classList.add('reveal'); });
+    var observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (entree) {
+        if (entree.isIntersecting) {
+          entree.target.classList.add('is-visible');
+          observateur.unobserve(entree.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    cibles.forEach(function (el) { observateur.observe(el); });
+  }
 })();

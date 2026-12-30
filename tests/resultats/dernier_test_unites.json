@@ -1,6 +1,6 @@
 {
-    "date": "2026-12-13T15:29:31+01:00",
-    "pass": 34,
+    "date": "2026-12-30T08:37:21+01:00",
+    "pass": 45,
     "fail": 0,
     "results": [
         {
@@ -30,6 +30,30 @@
         {
             "ok": true,
             "nom": "generer_numero_commande() respecte le format"
+        },
+        {
+            "ok": true,
+            "nom": "image_produit() convertit un SVG legacy en WebP"
+        },
+        {
+            "ok": true,
+            "nom": "image_produit() replie sur placeholder si photo absente"
+        },
+        {
+            "ok": true,
+            "nom": "26 provinces RDC déclarées"
+        },
+        {
+            "ok": true,
+            "nom": "10 statuts de commande déclarés"
+        },
+        {
+            "ok": true,
+            "nom": "Libellés de statut en français"
+        },
+        {
+            "ok": true,
+            "nom": "Normalisation des accents"
         },
         {
             "ok": true,
@@ -138,6 +162,26 @@
         {
             "ok": true,
             "nom": "Index présents sur produits"
+        },
+        {
+            "ok": true,
+            "nom": "Table zones_livraison présente"
+        },
+        {
+            "ok": true,
+            "nom": "Table commande_statuts_historique présente"
+        },
+        {
+            "ok": true,
+            "nom": "Table paiements présente"
+        },
+        {
+            "ok": true,
+            "nom": "26 zones provinciales sans tarif inventé"
+        },
+        {
+            "ok": true,
+            "nom": "Devis sans tarif => frais à confirmer"
         }
     ]
 }
